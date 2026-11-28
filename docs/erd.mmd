@@ -1,0 +1,45 @@
+erDiagram
+    admins ||--o{ sessions : "logs in with"
+    series ||--o{ sensors : "is fed by"
+    series ||--o{ measurements : "contains"
+    sensors |o--o{ measurements : "sent"
+
+    admins {
+        serial id PK
+        varchar username UK "max 100"
+        text password_hash "bcrypt"
+        timestamptz created_at
+    }
+    sessions {
+        serial id PK
+        integer admin_id FK "ON DELETE CASCADE"
+        char token_hash UK "SHA-256 hex"
+        timestamptz expires_at
+        timestamptz revoked_at "null = active"
+    }
+    series {
+        serial id PK
+        varchar name "max 100"
+        float8 min_value "CHECK min < max"
+        float8 max_value
+        char color "#RRGGBB"
+        text icon "nullable"
+        varchar unit "nullable"
+    }
+    sensors {
+        serial id PK
+        varchar name "max 100"
+        integer series_id FK "ON DELETE CASCADE"
+        char api_key_hash UK "SHA-256 hex"
+        timestamptz created_at
+        timestamptz last_measurement_at "nullable"
+        timestamptz deleted_at "null = registered"
+    }
+    measurements {
+        bigserial id PK
+        integer series_id FK "ON DELETE CASCADE"
+        integer sensor_id FK "nullable, ON DELETE SET NULL"
+        float8 value
+        timestamptz ts "indexed with series_id"
+        timestamptz created_at
+    }
