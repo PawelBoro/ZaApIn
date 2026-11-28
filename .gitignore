@@ -19,3 +19,6 @@ desktop.ini
 # Editors
 .vscode/
 .idea/
+
+# E1 submission form (local only)
+docs/zgloszenie-E1.md
