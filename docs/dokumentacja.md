@@ -9,10 +9,10 @@ czujnikami. Wyniki trafiają do aplikacji wyłącznie przez API, z kluczem czujn
 ## 1. Adresy
 
 | Co | Adres |
-|---|---|
-| Aplikacja | **[UZUPEŁNIĆ w E2: adres frontendu]** |
-| API | https://zaapin.onrender.com |
-| Repozytorium | https://github.com/PawelBoro/zaapin |
+| --- | --- |
+| Aplikacja | TBD |
+| API | <https://zaapin.onrender.com> |
+| Repozytorium | <https://github.com/PawelBoro/zaapin> |
 
 **Darmowy plan hostingu.** API działa na planie Render Free i usypia po około
 15 minutach bezczynności. Pierwsze żądanie po uśpieniu wybudza usługę i może
@@ -21,7 +21,7 @@ potrwać około 1 minuty.
 ## 2. Konto administratora
 
 | Pole | Wartość |
-|---|---|
+| --- | --- |
 | Login | `zaiadmin` |
 | Hasło | **[UZUPEŁNIĆ tylko w wersji PDF, nie zapisywać w repozytorium]** |
 
@@ -50,7 +50,7 @@ curl -s localhost:3000/api/health   # oczekiwany wynik: {"status":"ok"}
 Najważniejsze ustawienia w `.env`:
 
 | Zmienna | Znaczenie |
-|---|---|
+| --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` | połączenie z bazą |
 | `DB_AUTH`, `DB_PASSWORD` | `password` z hasłem albo `entra` z tokenem z Azure CLI |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | konto administratora (hasło: co najmniej 8 znaków) |
@@ -76,7 +76,7 @@ node --test                                                                # tes
 ```
 
 | Parametr | Domyślnie | Znaczenie |
-|---|---|---|
+| --- | --- | --- |
 | `--api <url>` | `ZAI_API_URL` | adres API |
 | `--key <klucz>` | `SENSOR_API_KEY` | klucz czujnika (zalecana zmienna środowiskowa) |
 | `--mode <tryb>` | | `uniform`, `walk`, `sine` lub `open-meteo` |
@@ -115,7 +115,7 @@ Dane pogodowe: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 ![Diagram ERD](erd.png)
 
 | Tabela | Zawartość | Uwagi |
-|---|---|---|
+| --- | --- | --- |
 | `admins` | konta administratorów | unikalny `username`; hasło tylko jako skrót bcrypt |
 | `sessions` | tokeny logowania | token jako skrót SHA-256; `expires_at` i `revoked_at` |
 | `series` | serie pomiarowe | CHECK `min_value < max_value` i kolor `#RRGGBB`; opcjonalne `icon` i `unit` |
@@ -165,7 +165,7 @@ bardziej restrykcyjna: `icon` ma limit 50 znaków, a kontrakt go nie określa.
 **[SPRAWDZIĆ: uzasadnienie to propozycja, wpisz własne powody wyboru]**
 
 | Element | Wybór | Uzasadnienie |
-|---|---|---|
+| --- | --- | --- |
 | Backend | Node.js 22, Express 5 | prosty framework, jeden język w backendzie i generatorze |
 | Walidacja | zod | jedna definicja reguł dla danych wejściowych |
 | Baza danych | PostgreSQL (Azure) | relacyjny model, klucze obce, ograniczenia CHECK, indeksy po czasie |
@@ -185,4 +185,4 @@ bardziej restrykcyjna: `icon` ma limit 50 znaków, a kontrakt go nie określa.
 
 - Kontrakt API i testy: `zai-api-26z.yaml`, `zai-tests.mjs` (materiały kursu)
 - Dane pogodowe: Open-Meteo.com (CC BY 4.0)
-- **[UZUPEŁNIĆ: źródła fragmentów kodu przejętych z zewnątrz, jeśli są]**
+- **TBD**
