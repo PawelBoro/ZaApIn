@@ -46,6 +46,19 @@ npm start              # or `npm run dev` to restart on changes in src/ or .env
 curl -s localhost:3000/api/health    # {"status":"ok"}
 ```
 
+### Run the whole app (frontend + API) locally
+
+Express serves the built frontend from `frontend/dist`, so build it first:
+
+```bash
+cd backend
+npm run build:frontend   # = npm ci + npm run build in ../frontend
+npm start                # http://localhost:3000 (app) and /api (API)
+```
+
+Rebuild the frontend after every frontend change. For frontend development
+with instant reload use the Vite dev server instead (see [Frontend](#frontend)).
+
 ## Deployment
 
 The API runs on Render (free Web Service, Frankfurt) and uses the production
@@ -71,8 +84,12 @@ database `postgres` on the Azure PostgreSQL flexible server. Two database roles:
    npm run create-admin:prod
    ```
 4. Render -> New Web Service from this repo: Root Directory `backend`,
-   Build `npm ci`, Start `npm start`, Health Check Path `/api/health`.
+   Build `npm ci && npm run build:frontend`, Start `npm start`,
+   Health Check Path `/api/health`.
    Node version comes from `engines` in `package.json`.
+   The build installs the backend, then installs and builds `../frontend`
+   (with dev dependencies, because Vite is one and Render sets
+   `NODE_ENV=production`), so Express can serve `frontend/dist`.
 5. Azure -> Networking: add firewall rules for Render's outbound IP ranges
    (`node scripts/cidr-to-range.mjs <cidr>...` converts them to start/end).
 
