@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { Chart, registerables } from 'chart.js'
 import 'chartjs-adapter-date-fns'
 import { pl } from 'date-fns/locale'
+import { findIcon } from '@/seriesIcons.js'
 
 Chart.register(...registerables)
 
@@ -15,18 +16,14 @@ const props = defineProps({
 })
 
 // Each series gets its own point shape, so series differ not only by color.
-const ICON_POINT_STYLES = {
-  thermometer: 'circle',
-  droplet: 'triangle',
-  gauge: 'rect',
-  wind: 'rectRot',
-}
+// Known icons have a fixed shape, other series get the next unused one.
 const OTHER_POINT_STYLES = ['star', 'crossRot', 'rectRounded', 'cross', 'dash', 'line']
 
 function pointStyles(seriesList) {
   let next = 0
   return seriesList.map((s) => {
-    if (ICON_POINT_STYLES[s.icon]) return ICON_POINT_STYLES[s.icon]
+    const icon = findIcon(s.icon)
+    if (icon) return icon.pointStyle
     return OTHER_POINT_STYLES[next++ % OTHER_POINT_STYLES.length]
   })
 }

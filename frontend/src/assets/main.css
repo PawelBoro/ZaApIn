@@ -31,3 +31,48 @@ a {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
+
+/* Forms in the admin panel: label above the input, error below it. */
+.form-field {
+  margin-bottom: 0.75rem;
+}
+
+.form-field label {
+  display: block;
+  font-weight: bold;
+}
+
+.form-field input,
+.form-field select {
+  font: inherit;
+  padding: 0.3rem 0.4rem;
+  max-width: 100%;
+}
+
+.form-field input[aria-invalid='true'] {
+  border: 2px solid #b00020;
+}
+
+.field-error {
+  margin: 0.2rem 0 0;
+  color: #b00020;
+}
+
+/* Status messages shown in aria-live regions. */
+.msg-success {
+  color: #1b6e2a;
+}
+
+.msg-error {
+  color: #b00020;
+}
+
+button {
+  font: inherit;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: wait;
+}
