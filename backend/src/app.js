@@ -42,7 +42,12 @@ app.use("/api", apiNotFound);
 
 // SPA fallback: any other GET that is not a file (e.g. /admin after a page
 // refresh) gets index.html, and Vue Router picks the view from the URL.
-app.get("/{*path}", (req, res) => {
+// Paths with a file extension (e.g. /assets/old.js) are missing files,
+// so they fall through to the 404 below instead of getting HTML.
+app.get("/{*path}", (req, res, next) => {
+  if (path.extname(req.path)) {
+    return next();
+  }
   res.sendFile(path.join(frontendDist, "index.html"));
 });
 
