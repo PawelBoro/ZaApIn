@@ -35,12 +35,17 @@ function formatValue(value) {
   <div class="table-box">
     <table>
       <caption>
-        Wyniki pomiarów ({{ rows.length }} znaczników czasu, czas lokalny)
+        <span class="caption-text">
+          Wyniki pomiarów ({{ rows.length }} znaczników czasu, czas lokalny)
+        </span>
       </caption>
       <thead>
         <tr>
           <th scope="col">Czas</th>
-          <th v-for="s in series" :key="s.id" scope="col">{{ s.name }} ({{ s.unit }})</th>
+          <th v-for="s in series" :key="s.id" scope="col">
+            <span class="col-name">{{ s.name }}</span>
+            <span v-if="s.unit" class="col-unit">({{ s.unit }})</span>
+          </th>
         </tr>
       </thead>
       <tbody>
@@ -84,6 +89,14 @@ caption {
   font-weight: bold;
 }
 
+/* The caption text stays in view (and wraps) while the table scrolls sideways. */
+.caption-text {
+  display: inline-block;
+  position: sticky;
+  left: 0.5rem;
+  max-width: calc(100vw - 4rem);
+}
+
 th,
 td {
   padding: 0.35rem 0.6rem;
@@ -96,6 +109,17 @@ thead th {
   top: 0;
   background: #f0f3f7;
   text-align: left;
+  vertical-align: bottom;
+}
+
+/* Series header: name on the first line, unit on the second. */
+.col-name,
+.col-unit {
+  display: block;
+}
+
+.col-unit {
+  font-weight: normal;
 }
 
 tbody th {
@@ -105,6 +129,23 @@ tbody th {
 
 td {
   text-align: right;
+}
+
+@media (max-width: 599px) {
+  table {
+    font-size: 0.8rem;
+  }
+
+  th,
+  td {
+    padding: 0.3rem 0.4rem;
+  }
+
+  /* Long series names wrap too, so the columns stay narrow. */
+  thead th {
+    white-space: normal;
+    min-width: 5.5rem;
+  }
 }
 
 /* Rows are clickable: they highlight their points on the chart. */
@@ -124,5 +165,52 @@ tbody tr:focus-visible {
 tbody tr.selected {
   background: #fff3c4;
   font-weight: bold;
+}
+
+/* Print: the whole table, without scrolling, and no row split across pages. */
+@media print {
+  .table-box {
+    max-height: none;
+    overflow: visible;
+    border: none;
+  }
+
+  table {
+    font-size: 9pt;
+  }
+
+  table {
+    table-layout: fixed;
+  }
+
+  thead th {
+    position: static;
+    background: none;
+  }
+
+  th,
+  td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .caption-text {
+    position: static;
+    max-width: none;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  tbody tr.selected {
+    background: none;
+    font-weight: normal;
+  }
+
+  th,
+  td {
+    border-bottom: 1px solid #000;
+  }
 }
 </style>

@@ -26,8 +26,38 @@ a {
   color: #0b57d0;
 }
 
+/* "Przejdź do treści": hidden above the page until it gets keyboard focus. */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  color: #0b57d0;
+  font-weight: bold;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* <main> gets focus from the skip link; no outline around the whole page. */
+main:focus {
+  outline: none;
+}
+
 /* Clearly visible focus for keyboard users (WCAG). */
 :focus-visible {
+  outline: 3px solid #0b57d0;
+  outline-offset: 2px;
+}
+
+/* Date inputs move focus between their inner parts (day, month, time and the
+   calendar button), and the input itself does not always match :focus-visible,
+   so outline it whenever focus is anywhere inside its wrapper. */
+input[type='datetime-local']:focus,
+:focus-within > input[type='datetime-local'] {
   outline: 3px solid #0b57d0;
   outline-offset: 2px;
 }
@@ -46,7 +76,20 @@ a {
 .form-field select {
   font: inherit;
   padding: 0.3rem 0.4rem;
-  max-width: 100%;
+  width: 100%;
+}
+
+/* Form fields: one column on phones, two columns on wider screens. */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 1.5rem;
+}
+
+@media (min-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .form-field input[aria-invalid='true'] {
@@ -75,4 +118,133 @@ button {
 
 button:disabled {
   cursor: wait;
+}
+
+/* Admin tables (series, sensors). Text cells wrap and the actions column
+   does not, so the action buttons are always visible. */
+.table-box {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table caption {
+  text-align: left;
+  font-weight: bold;
+  padding: 0.4rem 0;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid #e0e0e0;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table thead th {
+  background: #f0f3f7;
+  white-space: nowrap;
+}
+
+.admin-table .actions {
+  white-space: nowrap;
+}
+
+.admin-table .actions button + button {
+  margin-left: 0.4rem;
+}
+
+/* Phones: every row is a card, cells one below another with their label
+   (from data-label) and the action buttons at the bottom. */
+@media (max-width: 699px) {
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-table,
+  .admin-table caption,
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table th,
+  .admin-table td {
+    display: block;
+  }
+
+  .admin-table tr {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 0.15rem 0;
+    border-bottom: none;
+  }
+
+  .admin-table [data-label]::before {
+    content: attr(data-label) ': ';
+    font-weight: bold;
+  }
+
+  .admin-table .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  .admin-table .actions button + button {
+    margin-left: 0;
+  }
+}
+
+/* Print (F7): only the content - title, filter summary, chart and table.
+   Buttons, links, forms and navigation are hidden; black text on white. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    color: #000;
+    background: #fff;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  nav,
+  form,
+  button,
+  a {
+    display: none !important;
+  }
+
+  .site-header {
+    color: #000 !important;
+    background: none !important;
+    padding: 0 0 0.5rem !important;
+    border-bottom: 1px solid #000;
+  }
+
+  .site-main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+
+  h1,
+  h2 {
+    break-after: avoid;
+  }
 }

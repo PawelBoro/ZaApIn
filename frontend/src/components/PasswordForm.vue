@@ -45,45 +45,47 @@ async function submit() {
   <form class="password-form" novalidate @submit.prevent="submit">
     <fieldset>
       <legend>Zmiana hasła</legend>
-      <div class="form-field">
-        <label for="password-current">Obecne hasło</label>
-        <input
-          id="password-current"
-          v-model="form.current"
-          type="password"
-          autocomplete="current-password"
-          required
-          :aria-invalid="errors.current ? 'true' : 'false'"
-          aria-describedby="password-current-error"
-        />
-        <p id="password-current-error" class="field-error">{{ errors.current }}</p>
-      </div>
-      <div class="form-field">
-        <label for="password-new">Nowe hasło (co najmniej {{ MIN_LENGTH }} znaków)</label>
-        <input
-          id="password-new"
-          v-model="form.new"
-          type="password"
-          autocomplete="new-password"
-          required
-          :minlength="MIN_LENGTH"
-          :aria-invalid="errors.new ? 'true' : 'false'"
-          aria-describedby="password-new-error"
-        />
-        <p id="password-new-error" class="field-error">{{ errors.new }}</p>
-      </div>
-      <div class="form-field">
-        <label for="password-repeat">Powtórz nowe hasło</label>
-        <input
-          id="password-repeat"
-          v-model="form.repeat"
-          type="password"
-          autocomplete="new-password"
-          required
-          :aria-invalid="errors.repeat ? 'true' : 'false'"
-          aria-describedby="password-repeat-error"
-        />
-        <p id="password-repeat-error" class="field-error">{{ errors.repeat }}</p>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="password-current">Obecne hasło</label>
+          <input
+            id="password-current"
+            v-model="form.current"
+            type="password"
+            autocomplete="current-password"
+            required
+            :aria-invalid="errors.current ? 'true' : 'false'"
+            aria-describedby="password-current-error"
+          />
+          <p id="password-current-error" class="field-error">{{ errors.current }}</p>
+        </div>
+        <div class="form-field">
+          <label for="password-new">Nowe hasło (co najmniej {{ MIN_LENGTH }} znaków)</label>
+          <input
+            id="password-new"
+            v-model="form.new"
+            type="password"
+            autocomplete="new-password"
+            required
+            :minlength="MIN_LENGTH"
+            :aria-invalid="errors.new ? 'true' : 'false'"
+            aria-describedby="password-new-error"
+          />
+          <p id="password-new-error" class="field-error">{{ errors.new }}</p>
+        </div>
+        <div class="form-field">
+          <label for="password-repeat">Powtórz nowe hasło</label>
+          <input
+            id="password-repeat"
+            v-model="form.repeat"
+            type="password"
+            autocomplete="new-password"
+            required
+            :aria-invalid="errors.repeat ? 'true' : 'false'"
+            aria-describedby="password-repeat-error"
+          />
+          <p id="password-repeat-error" class="field-error">{{ errors.repeat }}</p>
+        </div>
       </div>
       <button type="submit" :disabled="busy">Zmień hasło</button>
     </fieldset>
@@ -96,10 +98,6 @@ async function submit() {
 </template>
 
 <style scoped>
-.password-form {
-  max-width: 420px;
-}
-
 fieldset {
   border: 1px solid #ccc;
   padding: 0.75rem;

@@ -134,7 +134,7 @@ function iconLabel(value) {
 
 <template>
   <div class="table-box">
-    <table>
+    <table class="admin-table">
       <caption>
         Serie pomiarowe ({{ series.length }})
       </caption>
@@ -149,10 +149,10 @@ function iconLabel(value) {
       </thead>
       <tbody>
         <tr v-for="s in series" :key="s.id">
-          <th scope="row">{{ s.name }}</th>
-          <td>{{ s.minValue }} – {{ s.maxValue }}</td>
-          <td>{{ s.unit ?? '' }}</td>
-          <td>
+          <th scope="row" data-label="Nazwa">{{ s.name }}</th>
+          <td data-label="Zakres">{{ s.minValue }} – {{ s.maxValue }}</td>
+          <td data-label="Jednostka">{{ s.unit ?? '' }}</td>
+          <td data-label="Kolor i znacznik">
             <span
               class="marker"
               :class="`marker-${findIcon(s.icon)?.pointStyle ?? 'none'}`"
@@ -181,22 +181,21 @@ function iconLabel(value) {
   <form class="series-form" novalidate @submit.prevent="submit">
     <fieldset>
       <legend>{{ editingId === null ? 'Nowa seria' : 'Edycja serii' }}</legend>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="series-name">Nazwa</label>
+          <input
+            id="series-name"
+            v-model="form.name"
+            type="text"
+            maxlength="100"
+            required
+            :aria-invalid="errors.name ? 'true' : 'false'"
+            aria-describedby="series-name-error"
+          />
+          <p id="series-name-error" class="field-error">{{ errors.name }}</p>
+        </div>
 
-      <div class="form-field">
-        <label for="series-name">Nazwa</label>
-        <input
-          id="series-name"
-          v-model="form.name"
-          type="text"
-          maxlength="100"
-          required
-          :aria-invalid="errors.name ? 'true' : 'false'"
-          aria-describedby="series-name-error"
-        />
-        <p id="series-name-error" class="field-error">{{ errors.name }}</p>
-      </div>
-
-      <div class="row">
         <div class="form-field">
           <label for="series-minValue">Wartość minimalna</label>
           <input
@@ -223,9 +222,7 @@ function iconLabel(value) {
           />
           <p id="series-maxValue-error" class="field-error">{{ errors.maxValue }}</p>
         </div>
-      </div>
 
-      <div class="row">
         <div class="form-field">
           <label for="series-color">Kolor</label>
           <input
@@ -277,36 +274,7 @@ function iconLabel(value) {
 </template>
 
 <style scoped>
-.table-box {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-caption {
-  text-align: left;
-  font-weight: bold;
-  padding: 0.4rem 0;
-}
-
-th,
-td {
-  padding: 0.35rem 0.6rem;
-  border-bottom: 1px solid #e0e0e0;
-  text-align: left;
-  white-space: nowrap;
-}
-
-thead th {
-  background: #f0f3f7;
-}
-
-.actions button + button {
-  margin-left: 0.4rem;
-}
+/* Table and form layout: .admin-table and .form-grid in main.css. */
 
 /* Small marker with the series color in the shape used on the chart. */
 .marker {
@@ -336,12 +304,6 @@ thead th {
 fieldset {
   border: 1px solid #ccc;
   padding: 0.75rem;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
 }
 
 .secondary {

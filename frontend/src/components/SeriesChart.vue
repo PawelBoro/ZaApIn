@@ -28,10 +28,15 @@ function pointStyles(seriesList) {
   })
 }
 
+// Narrow screens (phones) get smaller fonts, fewer ticks, no Y axis titles
+// and the legend below the chart, so all axes fit in 360 px.
+const narrowQuery = window.matchMedia('(max-width: 599px)')
+
 const canvas = ref(null)
 let chart = null
 
 function buildDatasets() {
+  const narrow = narrowQuery.matches
   const styles = pointStyles(props.series)
   return props.series.map((s, i) => ({
     label: `${s.name} (${s.unit})`,
@@ -42,9 +47,9 @@ function buildDatasets() {
     borderColor: s.color,
     backgroundColor: s.color,
     pointStyle: styles[i],
-    pointRadius: 4,
-    pointHoverRadius: 8,
-    borderWidth: 2,
+    pointRadius: narrow ? 2.5 : 4,
+    pointHoverRadius: narrow ? 6 : 8,
+    borderWidth: narrow ? 1.5 : 2,
     yAxisID: `y-${s.unit}`,
     hidden: props.hiddenIds.includes(s.id),
   }))
@@ -53,6 +58,8 @@ function buildDatasets() {
 // One Y axis per unit, alternating left and right. With display: 'auto'
 // an axis is shown only while at least one of its series is visible.
 function buildScales() {
+  const narrow = narrowQuery.matches
+  const ticks = { font: { size: narrow ? 10 : 12 } }
   const units = [...new Set(props.series.map((s) => s.unit))]
   const scales = {
     x: {
@@ -62,7 +69,8 @@ function buildScales() {
         tooltipFormat: 'd MMM yyyy, HH:mm',
         displayFormats: { minute: 'HH:mm', hour: 'HH:mm', day: 'd MMM' },
       },
-      title: { display: true, text: 'Czas' },
+      ticks: { ...ticks, maxTicksLimit: narrow ? 4 : 12, maxRotation: narrow ? 0 : 50 },
+      title: { display: !narrow, text: 'Czas' },
     },
   }
   units.forEach((unit, i) => {
@@ -70,12 +78,29 @@ function buildScales() {
       type: 'linear',
       display: 'auto',
       position: i % 2 === 0 ? 'left' : 'right',
-      title: { display: true, text: unit },
+      ticks: { ...ticks, maxTicksLimit: narrow ? 5 : 8 },
+      title: { display: !narrow, text: unit },
       // Grid lines from the first axis only, to keep the chart readable.
       grid: { drawOnChartArea: i === 0 },
     }
   })
   return scales
+}
+
+function buildLegend() {
+  const narrow = narrowQuery.matches
+  return {
+    position: narrow ? 'bottom' : 'top',
+    labels: {
+      usePointStyle: true,
+      boxWidth: narrow ? 8 : 12,
+      boxHeight: narrow ? 8 : 12,
+      font: { size: narrow ? 11 : 12 },
+    },
+    // Series are shown and hidden with the checkboxes in the filters,
+    // so the legend is not clickable (one source of truth).
+    onClick: () => {},
+  }
 }
 
 const ariaLabel = computed(() => {
@@ -107,6 +132,7 @@ function showSelected() {
 function refresh() {
   chart.data.datasets = buildDatasets()
   chart.options.scales = buildScales()
+  chart.options.plugins.legend = buildLegend()
   chart.update()
   // Point positions are known only after the update above.
   showSelected()
@@ -123,23 +149,32 @@ onMounted(() => {
       animation: false,
       interaction: { mode: 'x', intersect: false },
       scales: buildScales(),
-      plugins: {
-        legend: {
-          labels: { usePointStyle: true },
-          // Series are shown and hidden with the checkboxes in the filters,
-          // so the legend is not clickable (one source of truth).
-          onClick: () => {},
-        },
-      },
+      plugins: { legend: buildLegend() },
     },
   })
   showSelected()
+  narrowQuery.addEventListener('change', refresh)
+  window.addEventListener('beforeprint', resizeForPrint)
+  window.addEventListener('afterprint', resizeForScreen)
 })
+
+// Print: the canvas keeps its screen size unless resized, so fit it to the
+// paper width (A4 portrait with margins is about 680 CSS px) and back.
+function resizeForPrint() {
+  chart.resize(680, 360)
+}
+
+function resizeForScreen() {
+  chart.resize()
+}
 
 watch(() => [props.series, props.measurements, props.hiddenIds], refresh)
 watch(() => props.selectedTimestamp, showSelected)
 
 onUnmounted(() => {
+  narrowQuery.removeEventListener('change', refresh)
+  window.removeEventListener('beforeprint', resizeForPrint)
+  window.removeEventListener('afterprint', resizeForScreen)
   chart.destroy()
   chart = null
 })
@@ -157,7 +192,20 @@ onUnmounted(() => {
   height: 420px;
 }
 
-@media (max-width: 480px) {
+@media print {
+  .chart-box {
+    height: auto;
+    break-inside: avoid;
+  }
+
+  canvas {
+    max-width: 100%;
+    height: auto !important;
+  }
+}
+
+/* Same breakpoint as narrowQuery in the script. */
+@media (max-width: 599px) {
   .chart-box {
     height: 320px;
   }

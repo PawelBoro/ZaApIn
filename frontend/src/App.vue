@@ -1,8 +1,18 @@
 <script setup>
+import { ref } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
+
+const main = ref(null)
+
+// Skip link: move keyboard focus past the header straight to the content.
+function skipToContent() {
+  main.value.focus()
+}
 </script>
 
 <template>
+  <a href="#main-content" class="skip-link" @click.prevent="skipToContent">Przejdź do treści</a>
+
   <header class="site-header">
     <p class="site-name">ZaApIn Pogoda</p>
     <nav aria-label="Nawigacja główna">
@@ -11,12 +21,14 @@ import { RouterLink, RouterView } from 'vue-router'
     </nav>
   </header>
 
-  <main class="site-main">
+  <main id="main-content" ref="main" class="site-main" tabindex="-1">
     <RouterView />
   </main>
 
   <footer class="site-footer">
     <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>
+    <!-- Links are hidden on paper, so print the attribution as plain text. -->
+    <span class="print-only">Weather data by Open-Meteo.com</span>
   </footer>
 </template>
 

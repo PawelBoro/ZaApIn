@@ -23,6 +23,19 @@ const selectedTimestamp = ref(null)
 
 const visibleSeries = computed(() => series.value.filter((s) => !hiddenIds.value.includes(s.id)))
 
+// Printed instead of the filter form: the active range and visible series.
+const timeFormat = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'medium', timeStyle: 'short' })
+const printSummary = computed(() => {
+  const from = rangeFrom.value ? timeFormat.format(new Date(rangeFrom.value)) : 'początek danych'
+  const to = rangeTo.value ? timeFormat.format(new Date(rangeTo.value)) : 'koniec danych'
+  const names = visibleSeries.value.map((s) => `${s.name} (${s.unit})`).join(', ') || 'brak'
+  return { range: `${from} – ${to}`, names }
+})
+
+function print() {
+  window.print()
+}
+
 // "YYYY-MM-DDTHH:mm" in local time, as the datetime-local input expects.
 function toInputValue(isoString) {
   return format(new Date(isoString), "yyyy-MM-dd'T'HH:mm")
@@ -76,7 +89,10 @@ onMounted(load)
 </script>
 
 <template>
-  <h1>Dashboard</h1>
+  <div class="title-bar">
+    <h1>Dashboard</h1>
+    <button v-if="hasData" type="button" @click="print">Drukuj</button>
+  </div>
 
   <div class="status" aria-live="polite">
     <p v-if="status === 'loading'">
@@ -97,6 +113,11 @@ onMounted(load)
       :to="rangeTo"
       @apply="applyRange"
     />
+
+    <div class="print-only">
+      <p>Zakres czasu: {{ printSummary.range }}</p>
+      <p>Widoczne serie: {{ printSummary.names }}</p>
+    </div>
 
     <p v-if="measurements.length === 0">Brak wyników w wybranym zakresie czasu.</p>
 
@@ -123,6 +144,14 @@ onMounted(load)
 </template>
 
 <style scoped>
+.title-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
 .error {
   color: #b00020;
 }

@@ -107,7 +107,7 @@ async function remove(sensor) {
 
 <template>
   <div class="table-box">
-    <table>
+    <table class="admin-table">
       <caption>
         Zarejestrowane czujniki ({{ sensors.length }})
       </caption>
@@ -122,11 +122,11 @@ async function remove(sensor) {
       </thead>
       <tbody>
         <tr v-for="sensor in sensors" :key="sensor.id">
-          <th scope="row">{{ sensor.name }}</th>
-          <td>{{ seriesName(sensor.seriesId) }}</td>
-          <td>{{ formatTime(sensor.createdAt) }}</td>
-          <td>{{ formatTime(sensor.lastMeasurementAt) }}</td>
-          <td>
+          <th scope="row" data-label="Nazwa">{{ sensor.name }}</th>
+          <td data-label="Seria">{{ seriesName(sensor.seriesId) }}</td>
+          <td data-label="Zarejestrowany">{{ formatTime(sensor.createdAt) }}</td>
+          <td data-label="Ostatni wynik">{{ formatTime(sensor.lastMeasurementAt) }}</td>
+          <td class="actions">
             <button
               type="button"
               :aria-label="`Wyrejestruj czujnik ${sensor.name}`"
@@ -161,32 +161,34 @@ async function remove(sensor) {
   <form v-else class="sensor-form" novalidate @submit.prevent="submit">
     <fieldset>
       <legend>Rejestracja czujnika</legend>
-      <div class="form-field">
-        <label for="sensor-name">Nazwa</label>
-        <input
-          id="sensor-name"
-          v-model="form.name"
-          type="text"
-          maxlength="100"
-          required
-          :aria-invalid="errors.name ? 'true' : 'false'"
-          aria-describedby="sensor-name-error"
-        />
-        <p id="sensor-name-error" class="field-error">{{ errors.name }}</p>
-      </div>
-      <div class="form-field">
-        <label for="sensor-series">Seria</label>
-        <select
-          id="sensor-series"
-          v-model="form.seriesId"
-          required
-          :aria-invalid="errors.seriesId ? 'true' : 'false'"
-          aria-describedby="sensor-series-error"
-        >
-          <option value="">– wybierz serię –</option>
-          <option v-for="s in series" :key="s.id" :value="s.id">{{ s.name }}</option>
-        </select>
-        <p id="sensor-series-error" class="field-error">{{ errors.seriesId }}</p>
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="sensor-name">Nazwa</label>
+          <input
+            id="sensor-name"
+            v-model="form.name"
+            type="text"
+            maxlength="100"
+            required
+            :aria-invalid="errors.name ? 'true' : 'false'"
+            aria-describedby="sensor-name-error"
+          />
+          <p id="sensor-name-error" class="field-error">{{ errors.name }}</p>
+        </div>
+        <div class="form-field">
+          <label for="sensor-series">Seria</label>
+          <select
+            id="sensor-series"
+            v-model="form.seriesId"
+            required
+            :aria-invalid="errors.seriesId ? 'true' : 'false'"
+            aria-describedby="sensor-series-error"
+          >
+            <option value="">– wybierz serię –</option>
+            <option v-for="s in series" :key="s.id" :value="s.id">{{ s.name }}</option>
+          </select>
+          <p id="sensor-series-error" class="field-error">{{ errors.seriesId }}</p>
+        </div>
       </div>
       <button type="submit" :disabled="busy">Zarejestruj czujnik</button>
     </fieldset>
@@ -194,32 +196,7 @@ async function remove(sensor) {
 </template>
 
 <style scoped>
-.table-box {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-caption {
-  text-align: left;
-  font-weight: bold;
-  padding: 0.4rem 0;
-}
-
-th,
-td {
-  padding: 0.35rem 0.6rem;
-  border-bottom: 1px solid #e0e0e0;
-  text-align: left;
-  white-space: nowrap;
-}
-
-thead th {
-  background: #f0f3f7;
-}
+/* Table and form layout: .admin-table and .form-grid in main.css. */
 
 .sensor-form {
   margin-top: 1rem;

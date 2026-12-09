@@ -14,10 +14,14 @@ backend/            # REST API: Node 22 + Express 5, PostgreSQL
 frontend/           # SPA: Vue 3 + Vite + Vue Router (JavaScript)
 ├── public/         # files copied as-is to the build (favicon)
 ├── src/
-│   ├── assets/     # global CSS
+│   ├── assets/     # global CSS (incl. admin tables, forms, print)
+│   ├── components/ # chart, table, filters, login and admin sections
 │   ├── router/     # routes: / (dashboard) and /admin
 │   ├── views/      # one component per route
-│   ├── App.vue     # layout: header, navigation, main, footer
+│   ├── api.js      # API client (fetch, timeout, Problem Details errors)
+│   ├── auth.js     # admin session (token in sessionStorage)
+│   ├── seriesIcons.js # series icons and their chart point shapes
+│   ├── App.vue     # layout: skip link, header, navigation, main, footer
 │   └── main.js     # entry point: creates and mounts the Vue app
 ├── index.html      # the single HTML page of the SPA
 └── vite.config.js  # Vite config, incl. the /api dev proxy
@@ -112,6 +116,53 @@ Express serves `frontend/dist` with `express.static`. Any other `GET` outside
 `backend/src/app.js`). Unknown `/api/...` paths still return a 404 Problem
 Details response. The build contains no inline scripts, so the default helmet
 Content Security Policy (`script-src 'self'`) needs no changes.
+
+## Admin panel
+
+`/admin` is the administrator's part of the app. After logging in you can:
+
+- **Series** - create, edit and delete series (name, min/max, color, icon =
+  point shape on the chart, unit). The form is checked before sending
+  (e.g. min must be lower than max). Changing the range so that stored
+  measurements fall outside it is refused (409). Deleting a series also
+  deletes its measurements and sensors (you are asked to confirm).
+- **Sensors** - register a sensor for a series and unregister it. The API key
+  is shown **only once**, right after registering (with a "Kopiuj" button);
+  the server keeps only its hash. Unregistering stops the key at once, the
+  collected measurements stay.
+- **Account** - change the admin password (at least 8 characters).
+
+Measurements cannot be added, edited or deleted in the UI - only sensors send
+them (`X-API-Key`), see [Sensor emulator](#sensor-emulator-generator).
+
+Log in locally:
+
+1. Set `ADMIN_USERNAME` and `ADMIN_PASSWORD` in `backend/.env` and run
+   `npm run create-admin` in `backend/` (once, or after changing them).
+2. Start the app (`npm run dev` in `backend/` and `frontend/`, or the
+   production build) and open `/admin`.
+3. Log in with that username and password.
+
+The token from `/api/auth/login` is kept in `sessionStorage`: it survives a
+page refresh and is dropped when the tab is closed. Any `401` from the API
+(expired or revoked token) logs you out with "Sesja wygasła, zaloguj się
+ponownie". See the comment in `frontend/src/auth.js` for why `sessionStorage`
+and not a cookie.
+
+## Responsiveness and print
+
+- **Layout**: plain CSS (Grid/Flexbox + media queries), tested at 360, 768 and
+  1280 px without horizontal page scrolling. Below 600 px the chart uses
+  smaller fonts, fewer ticks, no Y axis titles and the legend below it; the
+  measurements table has smaller text, its headers wrap (series name, unit on
+  the next line) and only the table scrolls sideways, never the page. Below 700 px the
+  admin tables show every row as a card and forms use one column.
+- **Print**: the "Drukuj" button on the dashboard (or Ctrl+P) prints the title,
+  the active time range and visible series, the chart (resized to the paper
+  width) and the whole table. Buttons, links, forms and navigation are hidden.
+- **Accessibility**: "Przejdź do treści" skip link, labels on every field,
+  visible focus, full keyboard use (table rows: Enter/Space highlight the
+  points on the chart). Lighthouse Accessibility (production build): 100 for `/` and `/admin`.
 
 ## Deployment
 
