@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch-path=src --watch-path=.env src/server.js",
+    "build:frontend": "npm --prefix ../frontend ci --include=dev && npm --prefix ../frontend run build",
     "migrate": "node scripts/migrate.js",
     "create-admin": "node scripts/create-admin.js",
     "migrate:prod": "ENV_FILE=.env.production node scripts/migrate.js",
