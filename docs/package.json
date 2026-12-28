@@ -1,0 +1,14 @@
+{
+  "name": "zaapin-docs",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds docs/dokumentacja.pdf from docs/dokumentacja.md",
+  "scripts": {
+    "pdf": "node build-pdf.mjs"
+  },
+  "devDependencies": {
+    "marked": "18.4.4",
+    "playwright": "1.57.0"
+  }
+}

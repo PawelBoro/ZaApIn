@@ -10,20 +10,25 @@ czujnikami. Wyniki trafiają do aplikacji wyłącznie przez API, z kluczem czujn
 
 | Co | Adres |
 | --- | --- |
-| Aplikacja | TBD |
-| API | <https://zaapin.onrender.com> |
+| Aplikacja (dashboard) | <https://zaapin.onrender.com> |
+| Panel administratora | <https://zaapin.onrender.com/admin> |
+| API | <https://zaapin.onrender.com/api> |
 | Repozytorium | <https://github.com/PawelBoro/zaapin> |
 
-**Darmowy plan hostingu.** API działa na planie Render Free i usypia po około
-15 minutach bezczynności. Pierwsze żądanie po uśpieniu wybudza usługę i może
-potrwać około 1 minuty.
+Frontend i API działają pod jednym adresem: Express udostępnia API pod `/api`,
+a zbudowany frontend pod `/`.
+
+**Darmowy plan hostingu.** Aplikacja działa na planie Render Free i usypia po
+około 15 minutach bezczynności. Pierwsze wejście po uśpieniu wybudza usługę
+i może potrwać około 1 minuty (dashboard pokazuje wtedy komunikat „Budzenie
+serwera, to może potrwać do minuty…”).
 
 ## 2. Konto administratora
 
 | Pole | Wartość |
 | --- | --- |
 | Login | `zaiadmin` |
-| Hasło | **[UZUPEŁNIĆ tylko w wersji PDF, nie zapisywać w repozytorium]** |
+| Hasło | [[HASLO_ADMINA]] |
 
 ## 3. Uruchomienie lokalne
 
@@ -33,7 +38,7 @@ potrwać około 1 minuty.
 - PostgreSQL z włączonym TLS i certyfikatem zaufanym przez Node.js, np. Azure
   PostgreSQL (`backend/src/db.js` wymusza szyfrowane połączenie)
 - Azure CLI tylko przy `DB_AUTH=entra`
-- **[UZUPEŁNIĆ w E2: wymagania i polecenia frontendu]**
+- Node.js `^22.18` lub `>= 24.12` (frontend, wymaganie Vite)
 
 ### Backend
 
@@ -55,6 +60,30 @@ Najważniejsze ustawienia w `.env`:
 | `DB_AUTH`, `DB_PASSWORD` | `password` z hasłem albo `entra` z tokenem z Azure CLI |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | konto administratora (hasło: co najmniej 8 znaków) |
 | `TOKEN_TTL_SECONDS` | czas ważności tokenu administratora (domyślnie 3600) |
+
+Lokalnie do panelu `/admin` loguje się danymi z `ADMIN_USERNAME` i
+`ADMIN_PASSWORD` (konto tworzy `npm run create-admin`).
+
+### Frontend
+
+Tryb deweloperski (dwa serwery, przeładowanie na bieżąco):
+
+```bash
+cd backend && npm run dev        # terminal 1: API na http://localhost:3000
+cd frontend && npm install       # terminal 2
+npm run dev                      # aplikacja na http://localhost:5173
+```
+
+Serwer Vite przekazuje żądania `/api/...` do `localhost:3000` (`server.proxy`
+w `frontend/vite.config.js`), więc frontend zawsze używa adresów względnych.
+
+Wersja produkcyjna (jeden serwer, tak jak na Renderze):
+
+```bash
+cd backend
+npm run build:frontend   # npm ci + npm run build w ../frontend -> frontend/dist
+npm start                # aplikacja na http://localhost:3000, API pod /api
+```
 
 ### Generator danych
 
@@ -129,7 +158,7 @@ Relacje:
   jej czujniki.
 - **series 1–n measurements:** usunięcie serii usuwa jej wyniki.
 - **sensors 0..1–n measurements:** wyrejestrowany czujnik pozostaje w bazie, więc
-  jego wyniki zostają.
+  jego wyniki zostają; `sensor_id` może być pusty (`ON DELETE SET NULL`).
 
 Schemat tworzy migracja `backend/db/migrations/001_init.sql`. Tabela
 `schema_migrations`, tworzona przez `npm run migrate`, zapisuje wykonane migracje.
@@ -151,7 +180,8 @@ Schemat tworzy migracja `backend/db/migrations/001_init.sql`. Tabela
 - **Co:** hasła są zapisywane jako skróty bcrypt (koszt 12). Przy nieznanym loginie
   serwer również wykonuje porównanie bcrypt, a odpowiedź błędu jest taka sama jak
   przy złym haśle.
-- **Gdzie:** `backend/src/routes/auth.js`, `backend/scripts/create-admin.js`.
+- **Gdzie:** `backend/src/routes/auth.js` (logowanie i zmiana hasła),
+  `backend/scripts/create-admin.js` (tworzenie konta).
 - **Przed czym chroni:** utrudnia odzyskanie haseł po wycieku bazy i odróżnienie
   istniejących loginów od nieistniejących.
 
@@ -160,9 +190,19 @@ Schemat tworzy migracja `backend/db/migrations/001_init.sql`. Tabela
 Brak. Wszystkie ścieżki i pola pochodzą z `zai-api-26z.yaml`. Jedna reguła jest
 bardziej restrykcyjna: `icon` ma limit 50 znaków, a kontrakt go nie określa.
 
-## 7. Technologie i ich uzasadnienie
+## 7. Rozszerzenie dodatkowe: generator z danymi Open-Meteo
 
-**[SPRAWDZIĆ: uzasadnienie to propozycja, wpisz własne powody wyboru]**
+Generator czujnika (`generator/sensor.mjs`) oprócz wartości syntetycznych ma
+tryb `open-meteo`, który pobiera rzeczywiste dane pogodowe z
+[Open-Meteo](https://open-meteo.com/) dla podanej lokalizacji i wysyła je do API
+kluczem czujnika: na bieżąco (bez duplikatów) albo wstecz (`--backfill`).
+Skrypt `generator/seed-weather.mjs` korzysta z tego samego modułu
+(`generator/lib/openMeteo.mjs`) i wypełnia aplikację czterema seriami pogody
+dla Warszawy. Dane przechodzą przez API, więc podlegają tej samej walidacji
+co wyniki każdego czujnika. Atrybucja Open-Meteo (CC BY 4.0) jest w stopce
+aplikacji i w wyjściu skryptów.
+
+## 8. Technologie i ich uzasadnienie
 
 | Element | Wybór | Uzasadnienie |
 | --- | --- | --- |
@@ -171,18 +211,24 @@ bardziej restrykcyjna: `icon` ma limit 50 znaków, a kontrakt go nie określa.
 | Baza danych | PostgreSQL (Azure) | relacyjny model, klucze obce, ograniczenia CHECK, indeksy po czasie |
 | Hosting API | Render Free | darmowy publiczny adres z HTTPS |
 | Generator | Node.js bez zależności | nie wymaga instalacji |
-| Frontend | **[UZUPEŁNIĆ w E2]** | **[UZUPEŁNIĆ w E2]** |
+| Frontend | Vue 3 (Composition API) + Vite, Vue Router | komponenty jednoplikowe, szybki serwer deweloperski z proxy do API |
+| Wykresy | Chart.js (oś czasu: adapter date-fns) | gotowy wykres liniowy z osią czasu, kształtami punktów i drukiem |
+| Style | zwykły CSS (Flexbox/Grid, media queries) | brak biblioteki komponentów; pełna kontrola nad widokiem 360 px i wydrukiem |
 
-## 8. Deklaracja użycia narzędzi AI
+## 9. Deklaracja użycia narzędzi AI
 
-**[UZUPEŁNIĆ: wymień wszystkie użyte narzędzia i ich zastosowanie]**
+- **Claude (claude.ai):** plan projektu i podział na fazy, przygotowanie poleceń
+  dla Claude Code, przeglądy kodu.
+- **Claude Code:** napisanie większości kodu, testów i dokumentacji na podstawie
+  moich poleceń; w fazach frontendu w dużej mierze samodzielnie.
+- **Moja praca:** wybór tematu i technologii, konfiguracja Azure (PostgreSQL,
+  role, zapora) i Render, uruchamianie testów, podejmowanie decyzji oraz odbiór
+  i sprawdzanie wyników.
 
-- Claude Code: weryfikacja gotowości projektu do etapu E1, przegląd kodu i pomoc
-  w przygotowaniu tej dokumentacji.
-- **[Inne narzędzia: do czego użyte]**
-
-## 9. Źródła
+## 10. Źródła
 
 - Kontrakt API i testy: `zai-api-26z.yaml`, `zai-tests.mjs` (materiały kursu)
-- Dane pogodowe: Open-Meteo.com (CC BY 4.0)
-- **TBD**
+- Vue: <https://vuejs.org/guide/>
+- Chart.js: <https://www.chartjs.org/docs/latest/>
+- Express: <https://expressjs.com/>
+- Open-Meteo API: <https://open-meteo.com/en/docs>; dane pogodowe Open-Meteo.com (CC BY 4.0)
