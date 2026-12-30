@@ -22,3 +22,7 @@ desktop.ini
 
 # E1 submission form (local only)
 docs/zgloszenie-E1.md
+
+# Generated submission files (PDF contains the admin password)
+docs/*.pdf
+*.zip

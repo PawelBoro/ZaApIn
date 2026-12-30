@@ -10,13 +10,13 @@ czujnikami. Wyniki trafiają do aplikacji wyłącznie przez API, z kluczem czujn
 
 | Co | Adres |
 | --- | --- |
-| Aplikacja | TBD |
-| API | <https://zaapin.onrender.com> |
+| Aplikacja | <https://zaapin.onrender.com> (panel: `/admin`) |
+| API | ten sam adres, ścieżki `/api/...` |
 | Repozytorium | <https://github.com/PawelBoro/zaapin> |
 
-**Darmowy plan hostingu.** API działa na planie Render Free i usypia po około
+**Darmowy plan hostingu.** Aplikacja działa na planie Render Free i usypia po około
 15 minutach bezczynności. Pierwsze żądanie po uśpieniu wybudza usługę i może
-potrwać około 1 minuty.
+potrwać około 1 minuty. Strona pokazuje wtedy komunikat „Budzenie serwera”.
 
 ## 2. Konto administratora
 
@@ -29,13 +29,12 @@ potrwać około 1 minuty.
 
 ### Wymagania
 
-- Node.js 22 (backend), Node.js 20 lub nowszy (generator)
+- Node.js 22.18 lub nowszy z linii 22, z npm (generator działa też na Node.js 20)
 - PostgreSQL z włączonym TLS i certyfikatem zaufanym przez Node.js, np. Azure
   PostgreSQL (`backend/src/db.js` wymusza szyfrowane połączenie)
 - Azure CLI tylko przy `DB_AUTH=entra`
-- **[UZUPEŁNIĆ w E2: wymagania i polecenia frontendu]**
 
-### Backend
+### Aplikacja
 
 ```bash
 cd backend
@@ -43,9 +42,13 @@ npm install                # instalacja zależności
 cp .env.example .env       # plik ustawień, następnie uzupełnij wartości
 npm run migrate            # tworzy tabele (można uruchomić ponownie)
 npm run create-admin       # tworzy lub aktualizuje konto administratora
-npm start                  # uruchamia serwer
-curl -s localhost:3000/api/health   # oczekiwany wynik: {"status":"ok"}
+npm run build:frontend     # instaluje zależności frontendu i buduje go do frontend/dist
+npm start                  # aplikacja i API: http://localhost:3000
 ```
+
+Logowanie lokalne: konto z `ADMIN_USERNAME` i `ADMIN_PASSWORD` w pliku `.env`.
+Do pracy nad interfejsem służy drugi terminal: `cd frontend && npm install && npm run dev`.
+Serwer Vite przekazuje wtedy żądania `/api` do backendu na porcie 3000.
 
 Najważniejsze ustawienia w `.env`:
 
@@ -108,6 +111,9 @@ node seed-weather.mjs --dry-run    # plan, bez zmian w danych
 node seed-weather.mjs              # tworzy dane, pyta o hasło administratora
 ```
 
+`--hours <n>` zmienia liczbę godzin (domyślnie 48), a `--min-count <n>` pomija serie,
+które mają już tyle wyników (domyślnie 15). Ponowne uruchomienie nie tworzy duplikatów.
+
 Dane pogodowe: [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
 
 ## 4. Baza danych
@@ -155,34 +161,45 @@ Schemat tworzy migracja `backend/db/migrations/001_init.sql`. Tabela
 - **Przed czym chroni:** utrudnia odzyskanie haseł po wycieku bazy i odróżnienie
   istniejących loginów od nieistniejących.
 
-## 6. Rozszerzenia kontraktu API
+## 6. Rozszerzenia
 
-Brak. Wszystkie ścieżki i pola pochodzą z `zai-api-26z.yaml`. Jedna reguła jest
+**Kontrakt API:** brak rozszerzeń. Wszystkie ścieżki i pola pochodzą z `zai-api-26z.yaml`. Jedna reguła jest
 bardziej restrykcyjna: `icon` ma limit 50 znaków, a kontrakt go nie określa.
 
-## 7. Technologie i ich uzasadnienie
+**Rozszerzenie dodatkowe:** generator pobiera rzeczywiste dane pogodowe z publicznego
+serwisu Open-Meteo (`--mode open-meteo`, `generator/lib/openMeteo.mjs`).
 
-**[SPRAWDZIĆ: uzasadnienie to propozycja, wpisz własne powody wyboru]**
+## 7. Technologie i ich uzasadnienie
 
 | Element | Wybór | Uzasadnienie |
 | --- | --- | --- |
 | Backend | Node.js 22, Express 5 | prosty framework, jeden język w backendzie i generatorze |
 | Walidacja | zod | jedna definicja reguł dla danych wejściowych |
 | Baza danych | PostgreSQL (Azure) | relacyjny model, klucze obce, ograniczenia CHECK, indeksy po czasie |
-| Hosting API | Render Free | darmowy publiczny adres z HTTPS |
+| Hosting | Render Free | darmowy publiczny adres z HTTPS |
 | Generator | Node.js bez zależności | nie wymaga instalacji |
-| Frontend | **[UZUPEŁNIĆ w E2]** | **[UZUPEŁNIĆ w E2]** |
+| Frontend | Vue 3, Vue Router, Vite | szablony bliskie zwykłemu HTML, więc łatwiejszy start przy pierwszym frontendzie |
+| Wykres | Chart.js | oś czasu, różne kształty punktów i podświetlanie wybranego punktu |
+| Wygląd | zwykły CSS (Grid, Flexbox) | bez biblioteki komponentów, pełna kontrola nad wydrukiem i dostępnością |
 
 ## 8. Deklaracja użycia narzędzi AI
 
-**[UZUPEŁNIĆ: wymień wszystkie użyte narzędzia i ich zastosowanie]**
+Projekt powstał z dużym udziałem narzędzi AI firmy Anthropic:
 
-- Claude Code: weryfikacja gotowości projektu do etapu E1, przegląd kodu i pomoc
-  w przygotowaniu tej dokumentacji.
-- **[Inne narzędzia: do czego użyte]**
+- **Claude (claude.ai):** plan prac, propozycja schematu bazy i diagramu ERD, polecenia
+  dla Claude Code, przeglądy kodu, scenariusz nagrania i przygotowanie tej dokumentacji.
+- **Claude Code:** napisanie większości kodu backendu, frontendu i generatora oraz testów
+  generatora. Backend i generator powstawały krok po kroku, z wyjaśnieniami, a panel,
+  wykres i widoki frontendu w dużej mierze samodzielnie, według moich poleceń.
+- **Mój udział:** wybór tematu i technologii, konfiguracja Azure i Render, wdrożenie,
+  uruchamianie testów i sprawdzanie wyników, decyzje projektowe oraz nagranie.
+
+Odpowiadam za cały oddany kod.
 
 ## 9. Źródła
 
 - Kontrakt API i testy: `zai-api-26z.yaml`, `zai-tests.mjs` (materiały kursu)
 - Dane pogodowe: Open-Meteo.com (CC BY 4.0)
-- **TBD**
+- Dokumentacja: [Vue](https://vuejs.org/), [Vite](https://vite.dev/), [Chart.js](https://www.chartjs.org/),
+  [Express](https://expressjs.com/), [node-postgres](https://node-postgres.com/)
+- Szkielet frontendu: oficjalny szablon `create-vue`
